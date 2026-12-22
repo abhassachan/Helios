@@ -30,6 +30,14 @@ function App() {
     switchNetwork,
   } = useWallet();
   const [activeTab, setActiveTab] = useState('producer');
+  const [theme, setTheme] = useState(() => localStorage.getItem('solartrade-theme') || 'light');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('solartrade-theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   const [stats, setStats] = useState({
     totalEnergy: 0,
     totalVolume: 0,
@@ -148,14 +156,14 @@ function App() {
         position="bottom-right"
         toastOptions={{
           style: {
-            background: '#0d1117',
-            color: '#e8f4f8',
-            border: '1px solid #1e2d3d',
-            fontFamily: 'Syne, sans-serif',
+            background: 'var(--surface)',
+            color: 'var(--text)',
+            border: '1px solid var(--border)',
+            fontFamily: 'Inter, Syne, sans-serif',
             fontSize: '0.88rem',
           },
           success: {
-            iconTheme: { primary: '#00ff88', secondary: '#000' }
+            iconTheme: { primary: 'var(--accent)', secondary: 'var(--accent-fg)' }
           }
         }}
       />
@@ -170,6 +178,14 @@ function App() {
         </div>
 
         <div className="header-right">
+          <button
+            className="btn-secondary"
+            onClick={toggleTheme}
+            title={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} mode`}
+            style={{ padding: '6px 12px', borderRadius: '20px', fontSize: '0.78rem' }}
+          >
+            {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
+          </button>
           {account && (
             <div className="network-badge" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <div className="dot" style={isUnsupportedNetwork ? { background: '#ff4444' } : undefined} />
@@ -181,7 +197,7 @@ function App() {
                 style={{
                   background: 'transparent',
                   color: 'inherit',
-                  border: '1px solid rgba(255,255,255,0.18)',
+                  border: '1px solid var(--border)',
                   borderRadius: '6px',
                   fontSize: '0.75rem',
                   padding: '2px 6px',
@@ -189,8 +205,8 @@ function App() {
                 }}
               >
                 {isUnsupportedNetwork && <option value="">Switch...</option>}
-                <option value={31337} style={{ background: '#0d1117' }}>Hardhat Local</option>
-                <option value={11155111} style={{ background: '#0d1117' }}>Sepolia</option>
+                <option value={31337} style={{ background: 'var(--surface)', color: 'var(--text)' }}>Hardhat Local</option>
+                <option value={11155111} style={{ background: 'var(--surface)', color: 'var(--text)' }}>Sepolia</option>
               </select>
             </div>
           )}

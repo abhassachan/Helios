@@ -1,18 +1,52 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap');
 
-:root {
+:root,
+[data-theme="light"] {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface2: #f1f5f9;
+  --border: #e2e8f0;
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(5, 150, 105, 0.1);
+  --accent-border: rgba(5, 150, 105, 0.25);
+  --accent2: #0284c7;
+  --accent3: #ea580c;
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --muted: #64748b;
+  --yellow: #d97706;
+  --red: #dc2626;
+  --purple: #7c3aed;
+  --header-bg: rgba(255, 255, 255, 0.9);
+  --tabs-bg: rgba(248, 250, 252, 0.85);
+  --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --grid-line: rgba(5, 150, 105, 0.04);
+}
+
+[data-theme="dark"] {
   --bg: #070a0f;
   --surface: #0d1117;
   --surface2: #131920;
   --border: #1e2d3d;
   --accent: #00ff88;
+  --accent-hover: #00e67a;
+  --accent-fg: #000000;
+  --accent-soft: rgba(0, 255, 136, 0.08);
+  --accent-border: rgba(0, 255, 136, 0.22);
   --accent2: #0088ff;
   --accent3: #ff6b35;
   --text: #e8f4f8;
-  --muted: #4a6577;
+  --text-secondary: #94a3b8;
+  --muted: #64748b;
   --yellow: #ffd700;
   --red: #ff4757;
   --purple: #8a5cf6;
+  --header-bg: rgba(7, 10, 15, 0.85);
+  --tabs-bg: rgba(7, 10, 15, 0.5);
+  --card-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+  --grid-line: rgba(0, 255, 136, 0.03);
 }
 
 * {
@@ -22,11 +56,16 @@
 }
 
 body {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Inter', 'Syne', -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
   overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1, h2, h3, .logo-text, .panel-title, .stat-value {
+  font-family: 'Syne', 'Inter', sans-serif;
 }
 
 body::before {
@@ -34,8 +73,8 @@ body::before {
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 40px 40px;
   pointer-events: none;
   z-index: 0;
