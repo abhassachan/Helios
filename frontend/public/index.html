@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
@@ -24,7 +24,146 @@
       work correctly both with client-side routing and a non-root public URL.
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
-    <title>React App</title>
+    <title>Helios — Decentralized Solar Trading</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      globalThis.tailwind = globalThis.tailwind || {};
+      globalThis.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'solar-gold': '#D97706',
+              'corona-amber': '#FA9129',
+              'success': '#006A63',
+              'warning': '#B15F00',
+              'light-primary': '#8D4B00',
+              'light-on-primary': '#FFFFFF',
+              'light-primary-container': '#B15F00',
+              'light-on-primary-container': '#FFFBFF',
+              'light-secondary': '#006A63',
+              'light-on-secondary': '#FFFFFF',
+              'light-secondary-container': '#99EFE5',
+              'light-on-secondary-container': '#006F67',
+              'light-tertiary': '#006096',
+              'light-on-tertiary': '#FFFFFF',
+              'light-tertiary-container': '#007ABD',
+              'light-on-tertiary-container': '#FDFCFF',
+              'light-error': '#BA1A1A',
+              'light-on-error': '#FFFFFF',
+              'light-error-container': '#FFDAD6',
+              'light-on-error-container': '#93000A',
+              'light-background': '#FFF8F5',
+              'light-on-background': '#231A13',
+              'light-surface': '#FFF8F5',
+              'light-surface-dim': '#E9D7CB',
+              'light-surface-bright': '#FFF8F5',
+              'light-surface-container-lowest': '#FFFFFF',
+              'light-surface-container-low': '#FFF1E9',
+              'light-surface-container': '#FDEADE',
+              'light-surface-container-high': '#F7E5D9',
+              'light-surface-container-highest': '#F2DFD3',
+              'light-on-surface': '#231A13',
+              'light-surface-variant': '#F9DDCB',
+              'light-on-surface-variant': '#554336',
+              'light-outline': '#887364',
+              'light-outline-variant': '#DBC2B0',
+              'light-inverse-surface': '#392E26',
+              'light-inverse-on-surface': '#FFEDE3',
+              'light-inverse-primary': '#FFB77D',
+              'dark-primary': '#FFB77D',
+              'dark-on-primary': '#4D2600',
+              'dark-primary-container': '#D97707',
+              'dark-on-primary-container': '#432000',
+              'dark-secondary': '#80D5CB',
+              'dark-on-secondary': '#003733',
+              'dark-secondary-container': '#007068',
+              'dark-on-secondary-container': '#9AF0E5',
+              'dark-tertiary': '#96CCFF',
+              'dark-on-tertiary': '#003353',
+              'dark-tertiary-container': '#0297E8',
+              'dark-on-tertiary-container': '#002C48',
+              'dark-error': '#FFB4AB',
+              'dark-on-error': '#690005',
+              'dark-error-container': '#93000A',
+              'dark-on-error-container': '#FFDAD6',
+              'dark-background': '#1A120B',
+              'dark-on-background': '#F2DFD3',
+              'dark-surface': '#1A120B',
+              'dark-surface-dim': '#1A120B',
+              'dark-surface-bright': '#42372F',
+              'dark-surface-container-lowest': '#150C06',
+              'dark-surface-container-low': '#231A13',
+              'dark-surface-container': '#271E16',
+              'dark-surface-container-high': '#322820',
+              'dark-surface-container-highest': '#3E332B',
+              'dark-on-surface': '#F2DFD3',
+              'dark-surface-variant': '#554336',
+              'dark-on-surface-variant': '#DBC2B0',
+              'dark-outline': '#A38C7C',
+              'dark-outline-variant': '#554336',
+              'dark-inverse-surface': '#F2DFD3',
+              'dark-inverse-on-surface': '#392E26',
+              'dark-inverse-primary': '#904D00',
+            },
+            borderRadius: {
+              'sm': '2px',
+              'DEFAULT': '4px',
+              'md': '4px',
+              'lg': '8px',
+              'xl': '12px',
+              'full': '9999px',
+            },
+            spacing: {
+              'gutter-xs': '4px',
+              'gutter-sm': '8px',
+              'gutter-md': '16px',
+              'gutter-lg': '24px',
+              'gutter-xl': '32px',
+              'section': '48px',
+              'page-margin': '24px',
+            },
+            fontFamily: {
+              'display': ['"Syne"', 'sans-serif'],
+              'headline': ['"Syne"', 'sans-serif'],
+              'title': ['"Montserrat"', 'sans-serif'],
+              'body': ['"Montserrat"', 'sans-serif'],
+              'label': ['"Montserrat"', 'sans-serif'],
+              'mono': ['"Spline Sans Mono"', 'monospace'],
+            },
+            fontSize: {
+              'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+              'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+              'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+              'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+              'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+              'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+              'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+              'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+              'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+              'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+              'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+              'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+              'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            },
+            transitionDuration: {
+              'state-change': '100ms',
+              'surface-enter': '220ms',
+              'surface-exit': '150ms',
+            },
+            transitionTimingFunction: {
+              'state-change': 'ease-out',
+              'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+              'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+            },
+          },
+        },
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
