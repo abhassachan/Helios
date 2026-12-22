@@ -1,6 +1,21 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Toaster, toast } from 'react-hot-toast';
 import { ethers } from 'ethers';
+import {
+  Sun,
+  Moon,
+  Wallet,
+  Zap,
+  Store,
+  ShoppingBag,
+  Gavel,
+  Award,
+  Globe,
+  History,
+  BookOpen,
+  ArrowRight,
+  Leaf,
+} from 'lucide-react';
 import { useWallet } from './hooks/useWallet';
 import { useContractEvents } from './hooks/useContractEvents';
 import ProducerPanel from './components/ProducerPanel';
@@ -135,14 +150,14 @@ function App() {
   });
 
   const tabs = [
-    { id: 'producer', label: 'Producer', icon: '⚡', badge: stats.yourBalance > 0 ? `${stats.yourBalance} kWh` : null },
-    { id: 'marketplace', label: 'Marketplace', icon: '🏪', badge: stats.activeListings > 0 ? stats.activeListings : null },
-    { id: 'buy', label: 'Buy Energy', icon: '🛒', badge: null },
-    { id: 'auction', label: 'Auctions', icon: '🔨', badge: null },
-    { id: 'certificates', label: 'Certificates', icon: '🎖️', badge: null },
-    { id: 'impact', label: 'My Impact', icon: '🌍', badge: null },
-    { id: 'history', label: 'History', icon: '📜', badge: null },
-    { id: 'faq', label: 'Guide', icon: '📘', badge: null },
+    { id: 'producer', label: 'Producer', icon: <Zap size={15} />, badge: stats.yourBalance > 0 ? `${stats.yourBalance} kWh` : null },
+    { id: 'marketplace', label: 'Marketplace', icon: <Store size={15} />, badge: stats.activeListings > 0 ? stats.activeListings : null },
+    { id: 'buy', label: 'Buy Energy', icon: <ShoppingBag size={15} />, badge: null },
+    { id: 'auction', label: 'Auctions', icon: <Gavel size={15} />, badge: null },
+    { id: 'certificates', label: 'Certificates', icon: <Award size={15} />, badge: null },
+    { id: 'impact', label: 'My Impact', icon: <Globe size={15} />, badge: null },
+    { id: 'history', label: 'History', icon: <History size={15} />, badge: null },
+    { id: 'faq', label: 'Guide', icon: <BookOpen size={15} />, badge: null },
   ];
 
   return (
@@ -171,7 +186,9 @@ function App() {
       {/* Header */}
       <header className="app-header">
         <div className="logo">
-          <div className="logo-icon">☀️</div>
+          <div className="logo-icon">
+            <Sun size={19} strokeWidth={2.2} color="#fff" />
+          </div>
           <div>
             <div className="logo-text">Solar<span>Trade</span></div>
           </div>
@@ -184,7 +201,7 @@ function App() {
             title={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} mode`}
             style={{ padding: '6px 12px', borderRadius: '20px', fontSize: '0.78rem' }}
           >
-            {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
+            {theme === 'light' ? <><Moon size={14} /> Dark</> : <><Sun size={14} /> Light</>}
           </button>
           {account && (
             <div className="network-badge" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -212,14 +229,16 @@ function App() {
           )}
           {account ? (
             <>
-              <div className="wallet-info">🦊 {shortAddress}</div>
+              <div className="wallet-info" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Wallet size={14} /> {shortAddress}
+              </div>
               <button className="btn-disconnect" onClick={disconnectWallet}>
                 Disconnect
               </button>
             </>
           ) : (
             <button className="btn-connect" onClick={connectWallet}>
-              🦊 Connect MetaMask
+              <Wallet size={16} /> Connect Wallet
             </button>
           )}
         </div>
@@ -331,27 +350,38 @@ function App() {
         </>
       ) : (
         <div className="welcome">
-          <div className="welcome-icon">☀️</div>
+          <div className="welcome-icon">
+            <Sun size={28} strokeWidth={1.9} />
+          </div>
           <h2>Share & Trade <span>Rooftop Solar</span></h2>
           <p>
             Sell your extra sunlight to neighbors or buy clean local solar energy —
             directly, transparently, and with no middlemen.
           </p>
           <button className="btn-connect welcome-cta" onClick={connectWallet}>
-            🦊 Connect Wallet
+            <Wallet size={17} /> Connect Wallet <ArrowRight size={16} />
           </button>
 
           <div className="welcome-features">
             <div className="welcome-feature-card">
-              <strong>☀️ Mint Surplus Solar</strong>
+              <div className="feature-icon-box">
+                <Sun size={18} strokeWidth={2} />
+              </div>
+              <strong>Mint Surplus Solar</strong>
               <span>Turn extra rooftop solar power into clean energy credits (1 token = 1 kWh).</span>
             </div>
             <div className="welcome-feature-card">
-              <strong>🤝 Buy or Bid Locally</strong>
+              <div className="feature-icon-box">
+                <Zap size={18} strokeWidth={2} />
+              </div>
+              <strong>Buy or Bid Locally</strong>
               <span>Purchase clean energy at fixed prices or join live community auctions.</span>
             </div>
             <div className="welcome-feature-card">
-              <strong>🌿 Green Certificates</strong>
+              <div className="feature-icon-box">
+                <Leaf size={18} strokeWidth={2} />
+              </div>
+              <strong>Green Certificates</strong>
               <span>Earn a verified solar certificate every time you buy renewable power.</span>
             </div>
           </div>
