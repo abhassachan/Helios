@@ -2,4 +2,4 @@
 /* tslint:disable */
 /* eslint-disable */
 export type { EnergyAuction } from './EnergyAuction.js';
-export type { IEnergyCertificate } from './IEnergyCertificate.js';
+export type { IEnergyCertificateAuction } from './IEnergyCertificateAuction.js';

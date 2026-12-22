@@ -6,36 +6,52 @@ import type { TypedContractEvent, TypedDeferredTopicFilter, TypedEventLog, Typed
   
 
   export interface EnergyTokenInterface extends Interface {
-    getFunction(nameOrSignature: "allowance" | "approve" | "balanceOf" | "decimals" | "energyGenerated" | "generateEnergy" | "getEnergyBalance" | "name" | "owner" | "renounceOwnership" | "symbol" | "totalSupply" | "transfer" | "transferFrom" | "transferOwnership"): FunctionFragment;
+    getFunction(nameOrSignature: "ENERGY_PROOF_TYPEHASH" | "allowance" | "approve" | "balanceOf" | "decimals" | "eip712Domain" | "energyGenerated" | "generateEnergy" | "generateEnergyWithProof" | "getEnergyBalance" | "name" | "nonces" | "owner" | "renounceOwnership" | "requireOracleProof" | "setOracleVerification" | "setSmartMeterOracle" | "smartMeterOracle" | "symbol" | "totalSupply" | "transfer" | "transferFrom" | "transferOwnership"): FunctionFragment;
 
-    getEvent(nameOrSignatureOrTopic: "Approval" | "EnergyGenerated" | "OwnershipTransferred" | "Transfer"): EventFragment;
+    getEvent(nameOrSignatureOrTopic: "Approval" | "EIP712DomainChanged" | "EnergyGenerated" | "OracleRequirementUpdated" | "OwnershipTransferred" | "SmartMeterOracleUpdated" | "Transfer"): EventFragment;
 
-    encodeFunctionData(functionFragment: 'allowance', values: [AddressLike, AddressLike]): string;
+    encodeFunctionData(functionFragment: 'ENERGY_PROOF_TYPEHASH', values?: undefined): string;
+encodeFunctionData(functionFragment: 'allowance', values: [AddressLike, AddressLike]): string;
 encodeFunctionData(functionFragment: 'approve', values: [AddressLike, BigNumberish]): string;
 encodeFunctionData(functionFragment: 'balanceOf', values: [AddressLike]): string;
 encodeFunctionData(functionFragment: 'decimals', values?: undefined): string;
+encodeFunctionData(functionFragment: 'eip712Domain', values?: undefined): string;
 encodeFunctionData(functionFragment: 'energyGenerated', values: [AddressLike]): string;
 encodeFunctionData(functionFragment: 'generateEnergy', values: [BigNumberish]): string;
+encodeFunctionData(functionFragment: 'generateEnergyWithProof', values: [BigNumberish, BigNumberish, BytesLike]): string;
 encodeFunctionData(functionFragment: 'getEnergyBalance', values: [AddressLike]): string;
 encodeFunctionData(functionFragment: 'name', values?: undefined): string;
+encodeFunctionData(functionFragment: 'nonces', values: [AddressLike]): string;
 encodeFunctionData(functionFragment: 'owner', values?: undefined): string;
 encodeFunctionData(functionFragment: 'renounceOwnership', values?: undefined): string;
+encodeFunctionData(functionFragment: 'requireOracleProof', values?: undefined): string;
+encodeFunctionData(functionFragment: 'setOracleVerification', values: [boolean]): string;
+encodeFunctionData(functionFragment: 'setSmartMeterOracle', values: [AddressLike]): string;
+encodeFunctionData(functionFragment: 'smartMeterOracle', values?: undefined): string;
 encodeFunctionData(functionFragment: 'symbol', values?: undefined): string;
 encodeFunctionData(functionFragment: 'totalSupply', values?: undefined): string;
 encodeFunctionData(functionFragment: 'transfer', values: [AddressLike, BigNumberish]): string;
 encodeFunctionData(functionFragment: 'transferFrom', values: [AddressLike, AddressLike, BigNumberish]): string;
 encodeFunctionData(functionFragment: 'transferOwnership', values: [AddressLike]): string;
 
-    decodeFunctionResult(functionFragment: 'allowance', data: BytesLike): Result;
+    decodeFunctionResult(functionFragment: 'ENERGY_PROOF_TYPEHASH', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'allowance', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'approve', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'balanceOf', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'decimals', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'eip712Domain', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'energyGenerated', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'generateEnergy', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'generateEnergyWithProof', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'getEnergyBalance', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'name', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'nonces', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'owner', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'renounceOwnership', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'requireOracleProof', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'setOracleVerification', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'setSmartMeterOracle', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'smartMeterOracle', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'symbol', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'totalSupply', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'transfer', data: BytesLike): Result;
@@ -56,6 +72,18 @@ decodeFunctionResult(functionFragment: 'transferOwnership', data: BytesLike): Re
 
   
 
+    export namespace EIP712DomainChangedEvent {
+      export type InputTuple = [];
+      export type OutputTuple = [];
+      export interface OutputObject {};
+      export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
+      export type Filter = TypedDeferredTopicFilter<Event>
+      export type Log = TypedEventLog<Event>
+      export type LogDescription = TypedLogDescription<Event>
+    }
+
+  
+
     export namespace EnergyGeneratedEvent {
       export type InputTuple = [producer: AddressLike, amount: BigNumberish];
       export type OutputTuple = [producer: string, amount: bigint];
@@ -68,10 +96,34 @@ decodeFunctionResult(functionFragment: 'transferOwnership', data: BytesLike): Re
 
   
 
+    export namespace OracleRequirementUpdatedEvent {
+      export type InputTuple = [required: boolean];
+      export type OutputTuple = [required: boolean];
+      export interface OutputObject {required: boolean };
+      export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
+      export type Filter = TypedDeferredTopicFilter<Event>
+      export type Log = TypedEventLog<Event>
+      export type LogDescription = TypedLogDescription<Event>
+    }
+
+  
+
     export namespace OwnershipTransferredEvent {
       export type InputTuple = [previousOwner: AddressLike, newOwner: AddressLike];
       export type OutputTuple = [previousOwner: string, newOwner: string];
       export interface OutputObject {previousOwner: string, newOwner: string };
+      export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
+      export type Filter = TypedDeferredTopicFilter<Event>
+      export type Log = TypedEventLog<Event>
+      export type LogDescription = TypedLogDescription<Event>
+    }
+
+  
+
+    export namespace SmartMeterOracleUpdatedEvent {
+      export type InputTuple = [oldOracle: AddressLike, newOracle: AddressLike];
+      export type OutputTuple = [oldOracle: string, newOracle: string];
+      export interface OutputObject {oldOracle: string, newOracle: string };
       export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
       export type Filter = TypedDeferredTopicFilter<Event>
       export type Log = TypedEventLog<Event>
@@ -126,6 +178,14 @@ decodeFunctionResult(functionFragment: 'transferOwnership', data: BytesLike): Re
 
     
     
+    ENERGY_PROOF_TYPEHASH: TypedContractMethod<
+      [],
+      [string],
+      'view'
+    >
+    
+
+    
     allowance: TypedContractMethod<
       [owner: AddressLike, spender: AddressLike, ],
       [bigint],
@@ -158,6 +218,14 @@ decodeFunctionResult(functionFragment: 'transferOwnership', data: BytesLike): Re
     
 
     
+    eip712Domain: TypedContractMethod<
+      [],
+      [[string, string, string, bigint, string, string, bigint[]] & {fields: string, name: string, version: string, chainId: bigint, verifyingContract: string, salt: string, extensions: bigint[] }],
+      'view'
+    >
+    
+
+    
     energyGenerated: TypedContractMethod<
       [arg0: AddressLike, ],
       [bigint],
@@ -168,6 +236,14 @@ decodeFunctionResult(functionFragment: 'transferOwnership', data: BytesLike): Re
     
     generateEnergy: TypedContractMethod<
       [amount: BigNumberish, ],
+      [void],
+      'nonpayable'
+    >
+    
+
+    
+    generateEnergyWithProof: TypedContractMethod<
+      [amount: BigNumberish, deadline: BigNumberish, signature: BytesLike, ],
       [void],
       'nonpayable'
     >
@@ -190,6 +266,14 @@ decodeFunctionResult(functionFragment: 'transferOwnership', data: BytesLike): Re
     
 
     
+    nonces: TypedContractMethod<
+      [arg0: AddressLike, ],
+      [bigint],
+      'view'
+    >
+    
+
+    
     owner: TypedContractMethod<
       [],
       [string],
@@ -202,6 +286,38 @@ decodeFunctionResult(functionFragment: 'transferOwnership', data: BytesLike): Re
       [],
       [void],
       'nonpayable'
+    >
+    
+
+    
+    requireOracleProof: TypedContractMethod<
+      [],
+      [boolean],
+      'view'
+    >
+    
+
+    
+    setOracleVerification: TypedContractMethod<
+      [_required: boolean, ],
+      [void],
+      'nonpayable'
+    >
+    
+
+    
+    setSmartMeterOracle: TypedContractMethod<
+      [_oracle: AddressLike, ],
+      [void],
+      'nonpayable'
+    >
+    
+
+    
+    smartMeterOracle: TypedContractMethod<
+      [],
+      [string],
+      'view'
     >
     
 
@@ -248,7 +364,12 @@ decodeFunctionResult(functionFragment: 'transferOwnership', data: BytesLike): Re
 
     getFunction<T extends ContractMethod = ContractMethod>(key: string | FunctionFragment): T;
 
-    getFunction(nameOrSignature: 'allowance'): TypedContractMethod<
+    getFunction(nameOrSignature: 'ENERGY_PROOF_TYPEHASH'): TypedContractMethod<
+      [],
+      [string],
+      'view'
+    >;
+getFunction(nameOrSignature: 'allowance'): TypedContractMethod<
       [owner: AddressLike, spender: AddressLike, ],
       [bigint],
       'view'
@@ -268,6 +389,11 @@ getFunction(nameOrSignature: 'decimals'): TypedContractMethod<
       [bigint],
       'view'
     >;
+getFunction(nameOrSignature: 'eip712Domain'): TypedContractMethod<
+      [],
+      [[string, string, string, bigint, string, string, bigint[]] & {fields: string, name: string, version: string, chainId: bigint, verifyingContract: string, salt: string, extensions: bigint[] }],
+      'view'
+    >;
 getFunction(nameOrSignature: 'energyGenerated'): TypedContractMethod<
       [arg0: AddressLike, ],
       [bigint],
@@ -275,6 +401,11 @@ getFunction(nameOrSignature: 'energyGenerated'): TypedContractMethod<
     >;
 getFunction(nameOrSignature: 'generateEnergy'): TypedContractMethod<
       [amount: BigNumberish, ],
+      [void],
+      'nonpayable'
+    >;
+getFunction(nameOrSignature: 'generateEnergyWithProof'): TypedContractMethod<
+      [amount: BigNumberish, deadline: BigNumberish, signature: BytesLike, ],
       [void],
       'nonpayable'
     >;
@@ -288,6 +419,11 @@ getFunction(nameOrSignature: 'name'): TypedContractMethod<
       [string],
       'view'
     >;
+getFunction(nameOrSignature: 'nonces'): TypedContractMethod<
+      [arg0: AddressLike, ],
+      [bigint],
+      'view'
+    >;
 getFunction(nameOrSignature: 'owner'): TypedContractMethod<
       [],
       [string],
@@ -297,6 +433,26 @@ getFunction(nameOrSignature: 'renounceOwnership'): TypedContractMethod<
       [],
       [void],
       'nonpayable'
+    >;
+getFunction(nameOrSignature: 'requireOracleProof'): TypedContractMethod<
+      [],
+      [boolean],
+      'view'
+    >;
+getFunction(nameOrSignature: 'setOracleVerification'): TypedContractMethod<
+      [_required: boolean, ],
+      [void],
+      'nonpayable'
+    >;
+getFunction(nameOrSignature: 'setSmartMeterOracle'): TypedContractMethod<
+      [_oracle: AddressLike, ],
+      [void],
+      'nonpayable'
+    >;
+getFunction(nameOrSignature: 'smartMeterOracle'): TypedContractMethod<
+      [],
+      [string],
+      'view'
     >;
 getFunction(nameOrSignature: 'symbol'): TypedContractMethod<
       [],
@@ -325,8 +481,11 @@ getFunction(nameOrSignature: 'transferOwnership'): TypedContractMethod<
     >;
 
     getEvent(key: 'Approval'): TypedContractEvent<ApprovalEvent.InputTuple, ApprovalEvent.OutputTuple, ApprovalEvent.OutputObject>;
+getEvent(key: 'EIP712DomainChanged'): TypedContractEvent<EIP712DomainChangedEvent.InputTuple, EIP712DomainChangedEvent.OutputTuple, EIP712DomainChangedEvent.OutputObject>;
 getEvent(key: 'EnergyGenerated'): TypedContractEvent<EnergyGeneratedEvent.InputTuple, EnergyGeneratedEvent.OutputTuple, EnergyGeneratedEvent.OutputObject>;
+getEvent(key: 'OracleRequirementUpdated'): TypedContractEvent<OracleRequirementUpdatedEvent.InputTuple, OracleRequirementUpdatedEvent.OutputTuple, OracleRequirementUpdatedEvent.OutputObject>;
 getEvent(key: 'OwnershipTransferred'): TypedContractEvent<OwnershipTransferredEvent.InputTuple, OwnershipTransferredEvent.OutputTuple, OwnershipTransferredEvent.OutputObject>;
+getEvent(key: 'SmartMeterOracleUpdated'): TypedContractEvent<SmartMeterOracleUpdatedEvent.InputTuple, SmartMeterOracleUpdatedEvent.OutputTuple, SmartMeterOracleUpdatedEvent.OutputObject>;
 getEvent(key: 'Transfer'): TypedContractEvent<TransferEvent.InputTuple, TransferEvent.OutputTuple, TransferEvent.OutputObject>;
 
     filters: {
@@ -335,12 +494,24 @@ getEvent(key: 'Transfer'): TypedContractEvent<TransferEvent.InputTuple, Transfer
       Approval: TypedContractEvent<ApprovalEvent.InputTuple, ApprovalEvent.OutputTuple, ApprovalEvent.OutputObject>;
     
 
+      'EIP712DomainChanged()': TypedContractEvent<EIP712DomainChangedEvent.InputTuple, EIP712DomainChangedEvent.OutputTuple, EIP712DomainChangedEvent.OutputObject>;
+      EIP712DomainChanged: TypedContractEvent<EIP712DomainChangedEvent.InputTuple, EIP712DomainChangedEvent.OutputTuple, EIP712DomainChangedEvent.OutputObject>;
+    
+
       'EnergyGenerated(address,uint256)': TypedContractEvent<EnergyGeneratedEvent.InputTuple, EnergyGeneratedEvent.OutputTuple, EnergyGeneratedEvent.OutputObject>;
       EnergyGenerated: TypedContractEvent<EnergyGeneratedEvent.InputTuple, EnergyGeneratedEvent.OutputTuple, EnergyGeneratedEvent.OutputObject>;
     
 
+      'OracleRequirementUpdated(bool)': TypedContractEvent<OracleRequirementUpdatedEvent.InputTuple, OracleRequirementUpdatedEvent.OutputTuple, OracleRequirementUpdatedEvent.OutputObject>;
+      OracleRequirementUpdated: TypedContractEvent<OracleRequirementUpdatedEvent.InputTuple, OracleRequirementUpdatedEvent.OutputTuple, OracleRequirementUpdatedEvent.OutputObject>;
+    
+
       'OwnershipTransferred(address,address)': TypedContractEvent<OwnershipTransferredEvent.InputTuple, OwnershipTransferredEvent.OutputTuple, OwnershipTransferredEvent.OutputObject>;
       OwnershipTransferred: TypedContractEvent<OwnershipTransferredEvent.InputTuple, OwnershipTransferredEvent.OutputTuple, OwnershipTransferredEvent.OutputObject>;
+    
+
+      'SmartMeterOracleUpdated(address,address)': TypedContractEvent<SmartMeterOracleUpdatedEvent.InputTuple, SmartMeterOracleUpdatedEvent.OutputTuple, SmartMeterOracleUpdatedEvent.OutputObject>;
+      SmartMeterOracleUpdated: TypedContractEvent<SmartMeterOracleUpdatedEvent.InputTuple, SmartMeterOracleUpdatedEvent.OutputTuple, SmartMeterOracleUpdatedEvent.OutputObject>;
     
 
       'Transfer(address,address,uint256)': TypedContractEvent<TransferEvent.InputTuple, TransferEvent.OutputTuple, TransferEvent.OutputObject>;

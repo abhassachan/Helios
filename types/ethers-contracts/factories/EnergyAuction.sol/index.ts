@@ -2,4 +2,4 @@
 /* tslint:disable */
 /* eslint-disable */
 export { EnergyAuction__factory } from './EnergyAuction__factory.js';
-export { IEnergyCertificate__factory } from './IEnergyCertificate__factory.js';
+export { IEnergyCertificateAuction__factory } from './IEnergyCertificateAuction__factory.js';

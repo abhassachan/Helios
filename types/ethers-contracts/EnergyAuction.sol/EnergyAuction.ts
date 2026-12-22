@@ -13,9 +13,9 @@ export declare namespace EnergyAuction {
     }
 
   export interface EnergyAuctionInterface extends Interface {
-    getFunction(nameOrSignature: "auctionCount" | "auctions" | "cancelAuction" | "createAuction" | "endAuction" | "energyCertificate" | "energyToken" | "getActiveAuctions" | "getAuction" | "owner" | "placeBid" | "setCertificateContract"): FunctionFragment;
+    getFunction(nameOrSignature: "auctionCount" | "auctions" | "cancelAuction" | "createAuction" | "endAuction" | "energyCertificate" | "energyToken" | "getActiveAuctions" | "getAuction" | "owner" | "pendingReturns" | "placeBid" | "renounceOwnership" | "setCertificateContract" | "transferOwnership" | "withdrawPendingReturn"): FunctionFragment;
 
-    getEvent(nameOrSignatureOrTopic: "AuctionCancelled" | "AuctionCreated" | "AuctionEnded" | "BidPlaced"): EventFragment;
+    getEvent(nameOrSignatureOrTopic: "AuctionCancelled" | "AuctionCreated" | "AuctionEnded" | "BidPlaced" | "CertificateContractUpdated" | "OwnershipTransferred" | "PendingReturnAdded" | "PendingReturnWithdrawn"): EventFragment;
 
     encodeFunctionData(functionFragment: 'auctionCount', values?: undefined): string;
 encodeFunctionData(functionFragment: 'auctions', values: [BigNumberish]): string;
@@ -27,8 +27,12 @@ encodeFunctionData(functionFragment: 'energyToken', values?: undefined): string;
 encodeFunctionData(functionFragment: 'getActiveAuctions', values?: undefined): string;
 encodeFunctionData(functionFragment: 'getAuction', values: [BigNumberish]): string;
 encodeFunctionData(functionFragment: 'owner', values?: undefined): string;
+encodeFunctionData(functionFragment: 'pendingReturns', values: [AddressLike]): string;
 encodeFunctionData(functionFragment: 'placeBid', values: [BigNumberish]): string;
+encodeFunctionData(functionFragment: 'renounceOwnership', values?: undefined): string;
 encodeFunctionData(functionFragment: 'setCertificateContract', values: [AddressLike]): string;
+encodeFunctionData(functionFragment: 'transferOwnership', values: [AddressLike]): string;
+encodeFunctionData(functionFragment: 'withdrawPendingReturn', values?: undefined): string;
 
     decodeFunctionResult(functionFragment: 'auctionCount', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'auctions', data: BytesLike): Result;
@@ -40,8 +44,12 @@ decodeFunctionResult(functionFragment: 'energyToken', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'getActiveAuctions', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'getAuction', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'owner', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'pendingReturns', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'placeBid', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'renounceOwnership', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'setCertificateContract', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'transferOwnership', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'withdrawPendingReturn', data: BytesLike): Result;
   }
 
   
@@ -85,6 +93,54 @@ decodeFunctionResult(functionFragment: 'setCertificateContract', data: BytesLike
       export type InputTuple = [auctionId: BigNumberish, bidder: AddressLike, amount: BigNumberish];
       export type OutputTuple = [auctionId: bigint, bidder: string, amount: bigint];
       export interface OutputObject {auctionId: bigint, bidder: string, amount: bigint };
+      export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
+      export type Filter = TypedDeferredTopicFilter<Event>
+      export type Log = TypedEventLog<Event>
+      export type LogDescription = TypedLogDescription<Event>
+    }
+
+  
+
+    export namespace CertificateContractUpdatedEvent {
+      export type InputTuple = [certContract: AddressLike];
+      export type OutputTuple = [certContract: string];
+      export interface OutputObject {certContract: string };
+      export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
+      export type Filter = TypedDeferredTopicFilter<Event>
+      export type Log = TypedEventLog<Event>
+      export type LogDescription = TypedLogDescription<Event>
+    }
+
+  
+
+    export namespace OwnershipTransferredEvent {
+      export type InputTuple = [previousOwner: AddressLike, newOwner: AddressLike];
+      export type OutputTuple = [previousOwner: string, newOwner: string];
+      export interface OutputObject {previousOwner: string, newOwner: string };
+      export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
+      export type Filter = TypedDeferredTopicFilter<Event>
+      export type Log = TypedEventLog<Event>
+      export type LogDescription = TypedLogDescription<Event>
+    }
+
+  
+
+    export namespace PendingReturnAddedEvent {
+      export type InputTuple = [bidder: AddressLike, amount: BigNumberish];
+      export type OutputTuple = [bidder: string, amount: bigint];
+      export interface OutputObject {bidder: string, amount: bigint };
+      export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
+      export type Filter = TypedDeferredTopicFilter<Event>
+      export type Log = TypedEventLog<Event>
+      export type LogDescription = TypedLogDescription<Event>
+    }
+
+  
+
+    export namespace PendingReturnWithdrawnEvent {
+      export type InputTuple = [bidder: AddressLike, amount: BigNumberish];
+      export type OutputTuple = [bidder: string, amount: bigint];
+      export interface OutputObject {bidder: string, amount: bigint };
       export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
       export type Filter = TypedDeferredTopicFilter<Event>
       export type Log = TypedEventLog<Event>
@@ -207,6 +263,14 @@ decodeFunctionResult(functionFragment: 'setCertificateContract', data: BytesLike
     
 
     
+    pendingReturns: TypedContractMethod<
+      [arg0: AddressLike, ],
+      [bigint],
+      'view'
+    >
+    
+
+    
     placeBid: TypedContractMethod<
       [auctionId: BigNumberish, ],
       [void],
@@ -215,8 +279,32 @@ decodeFunctionResult(functionFragment: 'setCertificateContract', data: BytesLike
     
 
     
+    renounceOwnership: TypedContractMethod<
+      [],
+      [void],
+      'nonpayable'
+    >
+    
+
+    
     setCertificateContract: TypedContractMethod<
       [_cert: AddressLike, ],
+      [void],
+      'nonpayable'
+    >
+    
+
+    
+    transferOwnership: TypedContractMethod<
+      [newOwner: AddressLike, ],
+      [void],
+      'nonpayable'
+    >
+    
+
+    
+    withdrawPendingReturn: TypedContractMethod<
+      [],
       [void],
       'nonpayable'
     >
@@ -275,13 +363,33 @@ getFunction(nameOrSignature: 'owner'): TypedContractMethod<
       [string],
       'view'
     >;
+getFunction(nameOrSignature: 'pendingReturns'): TypedContractMethod<
+      [arg0: AddressLike, ],
+      [bigint],
+      'view'
+    >;
 getFunction(nameOrSignature: 'placeBid'): TypedContractMethod<
       [auctionId: BigNumberish, ],
       [void],
       'payable'
     >;
+getFunction(nameOrSignature: 'renounceOwnership'): TypedContractMethod<
+      [],
+      [void],
+      'nonpayable'
+    >;
 getFunction(nameOrSignature: 'setCertificateContract'): TypedContractMethod<
       [_cert: AddressLike, ],
+      [void],
+      'nonpayable'
+    >;
+getFunction(nameOrSignature: 'transferOwnership'): TypedContractMethod<
+      [newOwner: AddressLike, ],
+      [void],
+      'nonpayable'
+    >;
+getFunction(nameOrSignature: 'withdrawPendingReturn'): TypedContractMethod<
+      [],
       [void],
       'nonpayable'
     >;
@@ -290,6 +398,10 @@ getFunction(nameOrSignature: 'setCertificateContract'): TypedContractMethod<
 getEvent(key: 'AuctionCreated'): TypedContractEvent<AuctionCreatedEvent.InputTuple, AuctionCreatedEvent.OutputTuple, AuctionCreatedEvent.OutputObject>;
 getEvent(key: 'AuctionEnded'): TypedContractEvent<AuctionEndedEvent.InputTuple, AuctionEndedEvent.OutputTuple, AuctionEndedEvent.OutputObject>;
 getEvent(key: 'BidPlaced'): TypedContractEvent<BidPlacedEvent.InputTuple, BidPlacedEvent.OutputTuple, BidPlacedEvent.OutputObject>;
+getEvent(key: 'CertificateContractUpdated'): TypedContractEvent<CertificateContractUpdatedEvent.InputTuple, CertificateContractUpdatedEvent.OutputTuple, CertificateContractUpdatedEvent.OutputObject>;
+getEvent(key: 'OwnershipTransferred'): TypedContractEvent<OwnershipTransferredEvent.InputTuple, OwnershipTransferredEvent.OutputTuple, OwnershipTransferredEvent.OutputObject>;
+getEvent(key: 'PendingReturnAdded'): TypedContractEvent<PendingReturnAddedEvent.InputTuple, PendingReturnAddedEvent.OutputTuple, PendingReturnAddedEvent.OutputObject>;
+getEvent(key: 'PendingReturnWithdrawn'): TypedContractEvent<PendingReturnWithdrawnEvent.InputTuple, PendingReturnWithdrawnEvent.OutputTuple, PendingReturnWithdrawnEvent.OutputObject>;
 
     filters: {
       
@@ -307,6 +419,22 @@ getEvent(key: 'BidPlaced'): TypedContractEvent<BidPlacedEvent.InputTuple, BidPla
 
       'BidPlaced(uint256,address,uint256)': TypedContractEvent<BidPlacedEvent.InputTuple, BidPlacedEvent.OutputTuple, BidPlacedEvent.OutputObject>;
       BidPlaced: TypedContractEvent<BidPlacedEvent.InputTuple, BidPlacedEvent.OutputTuple, BidPlacedEvent.OutputObject>;
+    
+
+      'CertificateContractUpdated(address)': TypedContractEvent<CertificateContractUpdatedEvent.InputTuple, CertificateContractUpdatedEvent.OutputTuple, CertificateContractUpdatedEvent.OutputObject>;
+      CertificateContractUpdated: TypedContractEvent<CertificateContractUpdatedEvent.InputTuple, CertificateContractUpdatedEvent.OutputTuple, CertificateContractUpdatedEvent.OutputObject>;
+    
+
+      'OwnershipTransferred(address,address)': TypedContractEvent<OwnershipTransferredEvent.InputTuple, OwnershipTransferredEvent.OutputTuple, OwnershipTransferredEvent.OutputObject>;
+      OwnershipTransferred: TypedContractEvent<OwnershipTransferredEvent.InputTuple, OwnershipTransferredEvent.OutputTuple, OwnershipTransferredEvent.OutputObject>;
+    
+
+      'PendingReturnAdded(address,uint256)': TypedContractEvent<PendingReturnAddedEvent.InputTuple, PendingReturnAddedEvent.OutputTuple, PendingReturnAddedEvent.OutputObject>;
+      PendingReturnAdded: TypedContractEvent<PendingReturnAddedEvent.InputTuple, PendingReturnAddedEvent.OutputTuple, PendingReturnAddedEvent.OutputObject>;
+    
+
+      'PendingReturnWithdrawn(address,uint256)': TypedContractEvent<PendingReturnWithdrawnEvent.InputTuple, PendingReturnWithdrawnEvent.OutputTuple, PendingReturnWithdrawnEvent.OutputObject>;
+      PendingReturnWithdrawn: TypedContractEvent<PendingReturnWithdrawnEvent.InputTuple, PendingReturnWithdrawnEvent.OutputTuple, PendingReturnWithdrawnEvent.OutputObject>;
     
     };
   }

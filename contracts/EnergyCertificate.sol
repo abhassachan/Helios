@@ -33,6 +33,8 @@ contract EnergyCertificate is ERC721, Ownable {
 
     function mintCertificate(address consumer, address producer, uint256 amount) external returns (uint256) {
         require(authorizedMinters[msg.sender], "Not authorized to mint certificates");
+        require(consumer != address(0) && producer != address(0), "Invalid address");
+        require(amount > 0, "Amount must be greater than 0");
         
         uint256 tokenId = _nextTokenId++;
         certificates[tokenId] = CertificateData({

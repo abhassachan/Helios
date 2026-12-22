@@ -13,6 +13,7 @@ function AuctionPanel({ signer, account, provider, onSuccess }) {
   const [bidAmounts, setBidAmounts] = useState({});
   const [loading, setLoading] = useState(false);
   const [loadingId, setLoadingId] = useState(null);
+  const [pendingReturn, setPendingReturn] = useState('0');
   const [now, setNow] = useState(Math.floor(Date.now() / 1000));
   const timerRef = useRef(null);
 
@@ -45,6 +46,10 @@ function AuctionPanel({ signer, account, provider, onSuccess }) {
         cancelled: a.cancelled,
         hasBids: a.highestBidder !== '0x0000000000000000000000000000000000000000'
       })));
+      if (account) {
+        const pendingWei = await contract.pendingReturns(account);
+        setPendingReturn(ethers.formatEther(pendingWei));
+      }
     } catch (err) { console.error('Fetch auctions error:', err); }
   };
 
@@ -56,8 +61,9 @@ function AuctionPanel({ signer, account, provider, onSuccess }) {
     contract.on('BidPlaced', fetchAuctions);
     contract.on('AuctionEnded', fetchAuctions);
     contract.on('AuctionCancelled', fetchAuctions);
+    contract.on('PendingReturnWithdrawn', fetchAuctions);
     return () => contract.removeAllListeners();
-  }, [provider]);
+  }, [provider, account]);
 
   const formatTime = (seconds) => {
     if (seconds <= 0) return 'EXPIRED';
@@ -182,6 +188,25 @@ function AuctionPanel({ signer, account, provider, onSuccess }) {
     }
   };
 
+  const handleWithdrawPendingReturn = async () => {
+    try {
+      setLoading(true);
+      setLoadingId('withdraw');
+      const contract = getAuctionContract();
+      toast.loading('Withdrawing outbid ETH...', { id: 'withdraw' });
+      const tx = await contract.withdrawPendingReturn();
+      await tx.wait();
+      toast.success(`Withdrew ${pendingReturn} ETH!`, { id: 'withdraw' });
+      fetchAuctions();
+      if (onSuccess) onSuccess();
+    } catch (err) {
+      toast.error(err.reason || err.message.slice(0, 60), { id: 'withdraw' });
+    } finally {
+      setLoading(false);
+      setLoadingId(null);
+    }
+  };
+
   const short = (addr) => `${addr.slice(0,6)}...${addr.slice(-4)}`;
 
   return (
@@ -196,6 +221,37 @@ function AuctionPanel({ signer, account, provider, onSuccess }) {
         </div>
         <button className="btn-secondary" onClick={fetchAuctions}>↻ Refresh</button>
       </div>
+
+      {Number(pendingReturn) > 0 && (
+        <div
+          className="auction-form-section"
+          style={{
+            marginBottom: '20px',
+            borderColor: 'var(--green)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '12px',
+          }}
+        >
+          <div>
+            <div style={{ fontWeight: 700, color: 'var(--green)' }}>
+              Refundable Outbid Balance: {pendingReturn} ETH
+            </div>
+            <div style={{ fontSize: '0.85rem', opacity: 0.8 }}>
+              You were outbid on an auction. Withdraw your ETH safely anytime.
+            </div>
+          </div>
+          <button
+            className="btn-primary"
+            style={{ width: 'auto', padding: '10px 18px' }}
+            onClick={handleWithdrawPendingReturn}
+            disabled={loading}
+          >
+            {loadingId === 'withdraw' ? '⏳ Withdrawing...' : '💸 Withdraw ETH'}
+          </button>
+        </div>
+      )}
 
       {/* Create Auction Form */}
       <div className="auction-form-section">

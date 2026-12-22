@@ -1,29 +1,25 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
+import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "./EnergyToken.sol";
 
-interface IEnergyCertificate {
+interface IEnergyCertificateAuction {
     function mintCertificate(address consumer, address producer, uint256 amount) external returns (uint256);
 }
 
 /**
  * @title EnergyAuction
- * @dev English auction system for energy tokens
- * Sellers create timed auctions, buyers place bids
- * Highest bidder wins when timer expires
+ * @dev English auction system for energy tokens using Pull-over-Push refunds
+ * to prevent DoS attacks by malicious bidder contracts.
  */
-contract EnergyAuction {
+contract EnergyAuction is Ownable, ReentrancyGuard {
+    using SafeERC20 for EnergyToken;
 
-    IEnergyCertificate public energyCertificate;
-
-    function setCertificateContract(address _cert) external {
-        require(msg.sender == owner, "Only owner");
-        energyCertificate = IEnergyCertificate(_cert);
-    }
-
-    EnergyToken public energyToken;
-    address public owner;
+    IEnergyCertificateAuction public energyCertificate;
+    EnergyToken public immutable energyToken;
 
     uint256 public auctionCount;
 
@@ -39,41 +35,43 @@ contract EnergyAuction {
         bool cancelled;           // true if cancelled
     }
 
-    // Store all auctions: auctionId => Auction
     mapping(uint256 => Auction) public auctions;
+    // Pull-payment balances for outbid bidders
+    mapping(address => uint256) public pendingReturns;
 
-    // Events
     event AuctionCreated(uint256 indexed auctionId, address indexed seller, uint256 amount, uint256 startingPrice, uint256 endTime);
     event BidPlaced(uint256 indexed auctionId, address indexed bidder, uint256 amount);
     event AuctionEnded(uint256 indexed auctionId, address indexed winner, uint256 tokenAmount, uint256 finalPrice);
     event AuctionCancelled(uint256 indexed auctionId, address indexed seller);
+    event PendingReturnAdded(address indexed bidder, uint256 amount);
+    event PendingReturnWithdrawn(address indexed bidder, uint256 amount);
+    event CertificateContractUpdated(address indexed certContract);
 
-    constructor(address _energyTokenAddress) {
+    constructor(address _energyTokenAddress) Ownable(msg.sender) {
+        require(_energyTokenAddress != address(0), "Invalid token address");
         energyToken = EnergyToken(_energyTokenAddress);
-        owner = msg.sender;
+    }
+
+    function setCertificateContract(address _cert) external onlyOwner {
+        require(_cert != address(0), "Invalid certificate address");
+        energyCertificate = IEnergyCertificateAuction(_cert);
+        emit CertificateContractUpdated(_cert);
     }
 
     /**
      * @dev Seller creates a timed auction for their energy tokens
-     * @param amount Number of kWh tokens to auction
-     * @param startingPrice Minimum bid in wei
-     * @param durationMinutes Auction duration in minutes
      */
-    function createAuction(uint256 amount, uint256 startingPrice, uint256 durationMinutes) external {
+    function createAuction(uint256 amount, uint256 startingPrice, uint256 durationMinutes) external nonReentrant {
         require(amount > 0, "Amount must be greater than 0");
         require(startingPrice > 0, "Starting price must be greater than 0");
         require(durationMinutes > 0, "Duration must be greater than 0");
         require(durationMinutes <= 1440, "Duration cannot exceed 24 hours");
 
         uint256 tokenAmount = amount * 10 ** energyToken.decimals();
-
-        // Check seller has enough tokens
         require(energyToken.balanceOf(msg.sender) >= tokenAmount, "Insufficient token balance");
 
-        // Transfer tokens from seller to this contract (locked for auction)
-        energyToken.transferFrom(msg.sender, address(this), tokenAmount);
+        energyToken.safeTransferFrom(msg.sender, address(this), tokenAmount);
 
-        // Create the auction
         auctionCount++;
         uint256 endTime = block.timestamp + (durationMinutes * 1 minutes);
 
@@ -93,12 +91,12 @@ contract EnergyAuction {
     }
 
     /**
-     * @dev Place a bid on an active auction
-     * @param auctionId ID of the auction to bid on
+     * @dev Place a bid on an active auction. Outbid funds are credited to pendingReturns (Pull pattern).
      */
-    function placeBid(uint256 auctionId) external payable {
+    function placeBid(uint256 auctionId) external payable nonReentrant {
         Auction storage auction = auctions[auctionId];
 
+        require(auction.id != 0, "Auction does not exist");
         require(!auction.ended, "Auction has ended");
         require(!auction.cancelled, "Auction was cancelled");
         require(block.timestamp < auction.endTime, "Auction time expired");
@@ -106,53 +104,63 @@ contract EnergyAuction {
         require(msg.value >= auction.startingPrice, "Bid below starting price");
         require(msg.value > auction.highestBid, "Bid must be higher than current highest");
 
-        // Refund the previous highest bidder
         address previousBidder = auction.highestBidder;
         uint256 previousBid = auction.highestBid;
 
-        // Update state BEFORE transferring ETH (checks-effects-interactions)
         auction.highestBidder = msg.sender;
         auction.highestBid = msg.value;
 
-        // Refund previous bidder (if there was one)
         if (previousBidder != address(0)) {
-            payable(previousBidder).transfer(previousBid);
+            pendingReturns[previousBidder] += previousBid;
+            emit PendingReturnAdded(previousBidder, previousBid);
         }
 
         emit BidPlaced(auctionId, msg.sender, msg.value);
     }
 
     /**
-     * @dev End an auction after time has expired
-     * Anyone can call this to finalize the auction
-     * @param auctionId ID of the auction to end
+     * @dev Outbid participants withdraw their refundable ETH safely
      */
-    function endAuction(uint256 auctionId) external {
+    function withdrawPendingReturn() external nonReentrant {
+        uint256 amount = pendingReturns[msg.sender];
+        require(amount > 0, "No pending returns");
+
+        pendingReturns[msg.sender] = 0;
+
+        (bool sent, ) = payable(msg.sender).call{value: amount}("");
+        require(sent, "ETH withdrawal failed");
+
+        emit PendingReturnWithdrawn(msg.sender, amount);
+    }
+
+    /**
+     * @dev End an auction after time has expired
+     */
+    function endAuction(uint256 auctionId) external nonReentrant {
         Auction storage auction = auctions[auctionId];
 
+        require(auction.id != 0, "Auction does not exist");
         require(!auction.ended, "Auction already ended");
         require(!auction.cancelled, "Auction was cancelled");
         require(block.timestamp >= auction.endTime, "Auction not yet expired");
 
-        // Mark as ended BEFORE transfers
         auction.ended = true;
 
         uint256 tokenAmount = auction.tokenAmount * 10 ** energyToken.decimals();
 
         if (auction.highestBidder != address(0)) {
-            // There was a winner — transfer tokens to winner, ETH to seller
-            energyToken.transfer(auction.highestBidder, tokenAmount);
-            payable(auction.seller).transfer(auction.highestBid);
+            energyToken.safeTransfer(auction.highestBidder, tokenAmount);
 
-            // Mint NFT Certificate
+            (bool sellerSent, ) = payable(auction.seller).call{value: auction.highestBid}("");
+            require(sellerSent, "Seller ETH transfer failed");
+
             if (address(energyCertificate) != address(0)) {
                 energyCertificate.mintCertificate(auction.highestBidder, auction.seller, auction.tokenAmount);
             }
 
             emit AuctionEnded(auctionId, auction.highestBidder, auction.tokenAmount, auction.highestBid);
         } else {
-            // No bids — return tokens to seller
-            energyToken.transfer(auction.seller, tokenAmount);
+            energyToken.safeTransfer(auction.seller, tokenAmount);
 
             emit AuctionEnded(auctionId, address(0), auction.tokenAmount, 0);
         }
@@ -160,22 +168,20 @@ contract EnergyAuction {
 
     /**
      * @dev Seller cancels auction (only if no bids have been placed)
-     * @param auctionId ID of the auction to cancel
      */
-    function cancelAuction(uint256 auctionId) external {
+    function cancelAuction(uint256 auctionId) external nonReentrant {
         Auction storage auction = auctions[auctionId];
 
+        require(auction.id != 0, "Auction does not exist");
         require(auction.seller == msg.sender, "Only seller can cancel");
         require(!auction.ended, "Auction already ended");
         require(!auction.cancelled, "Auction already cancelled");
         require(auction.highestBidder == address(0), "Cannot cancel with active bids");
 
-        // Mark as cancelled BEFORE transfer
         auction.cancelled = true;
 
-        // Return tokens to seller
         uint256 tokenAmount = auction.tokenAmount * 10 ** energyToken.decimals();
-        energyToken.transfer(msg.sender, tokenAmount);
+        energyToken.safeTransfer(msg.sender, tokenAmount);
 
         emit AuctionCancelled(auctionId, msg.sender);
     }
@@ -185,13 +191,10 @@ contract EnergyAuction {
      */
     function getActiveAuctions() external view returns (Auction[] memory) {
         uint256 activeCount = 0;
-
-        // Count active auctions first
         for (uint256 i = 1; i <= auctionCount; i++) {
             if (!auctions[i].ended && !auctions[i].cancelled) activeCount++;
         }
 
-        // Build array of active auctions
         Auction[] memory active = new Auction[](activeCount);
         uint256 index = 0;
         for (uint256 i = 1; i <= auctionCount; i++) {

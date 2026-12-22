@@ -13,34 +13,60 @@ export declare namespace Marketplace {
     }
 
   export interface MarketplaceInterface extends Interface {
-    getFunction(nameOrSignature: "buyEnergy" | "cancelListing" | "energyCertificate" | "energyToken" | "getActiveListings" | "listEnergy" | "listingCount" | "listings" | "owner" | "setCertificateContract"): FunctionFragment;
+    getFunction(nameOrSignature: "BPS_DENOMINATOR" | "MAX_FEE_BPS" | "buyEnergy" | "cancelListing" | "energyCertificate" | "energyToken" | "feeBps" | "feeRecipient" | "getActiveListings" | "listEnergy" | "listingCount" | "listings" | "owner" | "renounceOwnership" | "setCertificateContract" | "setProtocolFee" | "transferOwnership"): FunctionFragment;
 
-    getEvent(nameOrSignatureOrTopic: "EnergyListed" | "EnergyPurchased" | "ListingCancelled"): EventFragment;
+    getEvent(nameOrSignatureOrTopic: "CertificateContractUpdated" | "EnergyListed" | "EnergyPurchased" | "ListingCancelled" | "OwnershipTransferred" | "ProtocolFeeUpdated"): EventFragment;
 
-    encodeFunctionData(functionFragment: 'buyEnergy', values: [BigNumberish, BigNumberish]): string;
+    encodeFunctionData(functionFragment: 'BPS_DENOMINATOR', values?: undefined): string;
+encodeFunctionData(functionFragment: 'MAX_FEE_BPS', values?: undefined): string;
+encodeFunctionData(functionFragment: 'buyEnergy', values: [BigNumberish, BigNumberish]): string;
 encodeFunctionData(functionFragment: 'cancelListing', values: [BigNumberish]): string;
 encodeFunctionData(functionFragment: 'energyCertificate', values?: undefined): string;
 encodeFunctionData(functionFragment: 'energyToken', values?: undefined): string;
+encodeFunctionData(functionFragment: 'feeBps', values?: undefined): string;
+encodeFunctionData(functionFragment: 'feeRecipient', values?: undefined): string;
 encodeFunctionData(functionFragment: 'getActiveListings', values?: undefined): string;
 encodeFunctionData(functionFragment: 'listEnergy', values: [BigNumberish, BigNumberish]): string;
 encodeFunctionData(functionFragment: 'listingCount', values?: undefined): string;
 encodeFunctionData(functionFragment: 'listings', values: [BigNumberish]): string;
 encodeFunctionData(functionFragment: 'owner', values?: undefined): string;
+encodeFunctionData(functionFragment: 'renounceOwnership', values?: undefined): string;
 encodeFunctionData(functionFragment: 'setCertificateContract', values: [AddressLike]): string;
+encodeFunctionData(functionFragment: 'setProtocolFee', values: [BigNumberish, AddressLike]): string;
+encodeFunctionData(functionFragment: 'transferOwnership', values: [AddressLike]): string;
 
-    decodeFunctionResult(functionFragment: 'buyEnergy', data: BytesLike): Result;
+    decodeFunctionResult(functionFragment: 'BPS_DENOMINATOR', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'MAX_FEE_BPS', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'buyEnergy', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'cancelListing', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'energyCertificate', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'energyToken', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'feeBps', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'feeRecipient', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'getActiveListings', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'listEnergy', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'listingCount', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'listings', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'owner', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'renounceOwnership', data: BytesLike): Result;
 decodeFunctionResult(functionFragment: 'setCertificateContract', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'setProtocolFee', data: BytesLike): Result;
+decodeFunctionResult(functionFragment: 'transferOwnership', data: BytesLike): Result;
   }
 
   
+    export namespace CertificateContractUpdatedEvent {
+      export type InputTuple = [certContract: AddressLike];
+      export type OutputTuple = [certContract: string];
+      export interface OutputObject {certContract: string };
+      export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
+      export type Filter = TypedDeferredTopicFilter<Event>
+      export type Log = TypedEventLog<Event>
+      export type LogDescription = TypedLogDescription<Event>
+    }
+
+  
+
     export namespace EnergyListedEvent {
       export type InputTuple = [listingId: BigNumberish, seller: AddressLike, amount: BigNumberish, pricePerUnit: BigNumberish];
       export type OutputTuple = [listingId: bigint, seller: string, amount: bigint, pricePerUnit: bigint];
@@ -69,6 +95,30 @@ decodeFunctionResult(functionFragment: 'setCertificateContract', data: BytesLike
       export type InputTuple = [listingId: BigNumberish, seller: AddressLike];
       export type OutputTuple = [listingId: bigint, seller: string];
       export interface OutputObject {listingId: bigint, seller: string };
+      export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
+      export type Filter = TypedDeferredTopicFilter<Event>
+      export type Log = TypedEventLog<Event>
+      export type LogDescription = TypedLogDescription<Event>
+    }
+
+  
+
+    export namespace OwnershipTransferredEvent {
+      export type InputTuple = [previousOwner: AddressLike, newOwner: AddressLike];
+      export type OutputTuple = [previousOwner: string, newOwner: string];
+      export interface OutputObject {previousOwner: string, newOwner: string };
+      export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
+      export type Filter = TypedDeferredTopicFilter<Event>
+      export type Log = TypedEventLog<Event>
+      export type LogDescription = TypedLogDescription<Event>
+    }
+
+  
+
+    export namespace ProtocolFeeUpdatedEvent {
+      export type InputTuple = [feeBps: BigNumberish, feeRecipient: AddressLike];
+      export type OutputTuple = [feeBps: bigint, feeRecipient: string];
+      export interface OutputObject {feeBps: bigint, feeRecipient: string };
       export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>
       export type Filter = TypedDeferredTopicFilter<Event>
       export type Log = TypedEventLog<Event>
@@ -111,6 +161,22 @@ decodeFunctionResult(functionFragment: 'setCertificateContract', data: BytesLike
 
     
     
+    BPS_DENOMINATOR: TypedContractMethod<
+      [],
+      [bigint],
+      'view'
+    >
+    
+
+    
+    MAX_FEE_BPS: TypedContractMethod<
+      [],
+      [bigint],
+      'view'
+    >
+    
+
+    
     buyEnergy: TypedContractMethod<
       [listingId: BigNumberish, amountToBuy: BigNumberish, ],
       [void],
@@ -136,6 +202,22 @@ decodeFunctionResult(functionFragment: 'setCertificateContract', data: BytesLike
 
     
     energyToken: TypedContractMethod<
+      [],
+      [string],
+      'view'
+    >
+    
+
+    
+    feeBps: TypedContractMethod<
+      [],
+      [bigint],
+      'view'
+    >
+    
+
+    
+    feeRecipient: TypedContractMethod<
       [],
       [string],
       'view'
@@ -183,8 +265,32 @@ decodeFunctionResult(functionFragment: 'setCertificateContract', data: BytesLike
     
 
     
+    renounceOwnership: TypedContractMethod<
+      [],
+      [void],
+      'nonpayable'
+    >
+    
+
+    
     setCertificateContract: TypedContractMethod<
       [_cert: AddressLike, ],
+      [void],
+      'nonpayable'
+    >
+    
+
+    
+    setProtocolFee: TypedContractMethod<
+      [_feeBps: BigNumberish, _feeRecipient: AddressLike, ],
+      [void],
+      'nonpayable'
+    >
+    
+
+    
+    transferOwnership: TypedContractMethod<
+      [newOwner: AddressLike, ],
       [void],
       'nonpayable'
     >
@@ -193,7 +299,17 @@ decodeFunctionResult(functionFragment: 'setCertificateContract', data: BytesLike
 
     getFunction<T extends ContractMethod = ContractMethod>(key: string | FunctionFragment): T;
 
-    getFunction(nameOrSignature: 'buyEnergy'): TypedContractMethod<
+    getFunction(nameOrSignature: 'BPS_DENOMINATOR'): TypedContractMethod<
+      [],
+      [bigint],
+      'view'
+    >;
+getFunction(nameOrSignature: 'MAX_FEE_BPS'): TypedContractMethod<
+      [],
+      [bigint],
+      'view'
+    >;
+getFunction(nameOrSignature: 'buyEnergy'): TypedContractMethod<
       [listingId: BigNumberish, amountToBuy: BigNumberish, ],
       [void],
       'payable'
@@ -209,6 +325,16 @@ getFunction(nameOrSignature: 'energyCertificate'): TypedContractMethod<
       'view'
     >;
 getFunction(nameOrSignature: 'energyToken'): TypedContractMethod<
+      [],
+      [string],
+      'view'
+    >;
+getFunction(nameOrSignature: 'feeBps'): TypedContractMethod<
+      [],
+      [bigint],
+      'view'
+    >;
+getFunction(nameOrSignature: 'feeRecipient'): TypedContractMethod<
       [],
       [string],
       'view'
@@ -238,18 +364,40 @@ getFunction(nameOrSignature: 'owner'): TypedContractMethod<
       [string],
       'view'
     >;
+getFunction(nameOrSignature: 'renounceOwnership'): TypedContractMethod<
+      [],
+      [void],
+      'nonpayable'
+    >;
 getFunction(nameOrSignature: 'setCertificateContract'): TypedContractMethod<
       [_cert: AddressLike, ],
       [void],
       'nonpayable'
     >;
+getFunction(nameOrSignature: 'setProtocolFee'): TypedContractMethod<
+      [_feeBps: BigNumberish, _feeRecipient: AddressLike, ],
+      [void],
+      'nonpayable'
+    >;
+getFunction(nameOrSignature: 'transferOwnership'): TypedContractMethod<
+      [newOwner: AddressLike, ],
+      [void],
+      'nonpayable'
+    >;
 
-    getEvent(key: 'EnergyListed'): TypedContractEvent<EnergyListedEvent.InputTuple, EnergyListedEvent.OutputTuple, EnergyListedEvent.OutputObject>;
+    getEvent(key: 'CertificateContractUpdated'): TypedContractEvent<CertificateContractUpdatedEvent.InputTuple, CertificateContractUpdatedEvent.OutputTuple, CertificateContractUpdatedEvent.OutputObject>;
+getEvent(key: 'EnergyListed'): TypedContractEvent<EnergyListedEvent.InputTuple, EnergyListedEvent.OutputTuple, EnergyListedEvent.OutputObject>;
 getEvent(key: 'EnergyPurchased'): TypedContractEvent<EnergyPurchasedEvent.InputTuple, EnergyPurchasedEvent.OutputTuple, EnergyPurchasedEvent.OutputObject>;
 getEvent(key: 'ListingCancelled'): TypedContractEvent<ListingCancelledEvent.InputTuple, ListingCancelledEvent.OutputTuple, ListingCancelledEvent.OutputObject>;
+getEvent(key: 'OwnershipTransferred'): TypedContractEvent<OwnershipTransferredEvent.InputTuple, OwnershipTransferredEvent.OutputTuple, OwnershipTransferredEvent.OutputObject>;
+getEvent(key: 'ProtocolFeeUpdated'): TypedContractEvent<ProtocolFeeUpdatedEvent.InputTuple, ProtocolFeeUpdatedEvent.OutputTuple, ProtocolFeeUpdatedEvent.OutputObject>;
 
     filters: {
       
+      'CertificateContractUpdated(address)': TypedContractEvent<CertificateContractUpdatedEvent.InputTuple, CertificateContractUpdatedEvent.OutputTuple, CertificateContractUpdatedEvent.OutputObject>;
+      CertificateContractUpdated: TypedContractEvent<CertificateContractUpdatedEvent.InputTuple, CertificateContractUpdatedEvent.OutputTuple, CertificateContractUpdatedEvent.OutputObject>;
+    
+
       'EnergyListed(uint256,address,uint256,uint256)': TypedContractEvent<EnergyListedEvent.InputTuple, EnergyListedEvent.OutputTuple, EnergyListedEvent.OutputObject>;
       EnergyListed: TypedContractEvent<EnergyListedEvent.InputTuple, EnergyListedEvent.OutputTuple, EnergyListedEvent.OutputObject>;
     
@@ -260,6 +408,14 @@ getEvent(key: 'ListingCancelled'): TypedContractEvent<ListingCancelledEvent.Inpu
 
       'ListingCancelled(uint256,address)': TypedContractEvent<ListingCancelledEvent.InputTuple, ListingCancelledEvent.OutputTuple, ListingCancelledEvent.OutputObject>;
       ListingCancelled: TypedContractEvent<ListingCancelledEvent.InputTuple, ListingCancelledEvent.OutputTuple, ListingCancelledEvent.OutputObject>;
+    
+
+      'OwnershipTransferred(address,address)': TypedContractEvent<OwnershipTransferredEvent.InputTuple, OwnershipTransferredEvent.OutputTuple, OwnershipTransferredEvent.OutputObject>;
+      OwnershipTransferred: TypedContractEvent<OwnershipTransferredEvent.InputTuple, OwnershipTransferredEvent.OutputTuple, OwnershipTransferredEvent.OutputObject>;
+    
+
+      'ProtocolFeeUpdated(uint256,address)': TypedContractEvent<ProtocolFeeUpdatedEvent.InputTuple, ProtocolFeeUpdatedEvent.OutputTuple, ProtocolFeeUpdatedEvent.OutputObject>;
+      ProtocolFeeUpdated: TypedContractEvent<ProtocolFeeUpdatedEvent.InputTuple, ProtocolFeeUpdatedEvent.OutputTuple, ProtocolFeeUpdatedEvent.OutputObject>;
     
     };
   }

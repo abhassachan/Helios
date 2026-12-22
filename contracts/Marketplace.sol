@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
+import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "./EnergyToken.sol";
 
 interface IEnergyCertificate {
@@ -9,25 +12,22 @@ interface IEnergyCertificate {
 
 /**
  * @title Marketplace
- * @dev Handles peer-to-peer energy trading
- * Producers list tokens, consumers buy them with ETH
+ * @dev Handles peer-to-peer fixed-price energy trading with ReentrancyGuard,
+ * SafeERC20, low-level ETH calls, and configurable protocol fees.
  */
-contract Marketplace {
+contract Marketplace is Ownable, ReentrancyGuard {
+    using SafeERC20 for EnergyToken;
+
+    uint256 public constant MAX_FEE_BPS = 500; // 5% cap
+    uint256 public constant BPS_DENOMINATOR = 10_000;
 
     IEnergyCertificate public energyCertificate;
+    EnergyToken public immutable energyToken;
 
-    function setCertificateContract(address _cert) external {
-        require(msg.sender == owner, "Only owner");
-        energyCertificate = IEnergyCertificate(_cert);
-    }
-
-    EnergyToken public energyToken;
-    address public owner;
-
-    // Counter to give each listing a unique ID
+    uint256 public feeBps;
+    address public feeRecipient;
     uint256 public listingCount;
 
-    // Structure of a single energy listing
     struct Listing {
         uint256 id;
         address seller;
@@ -36,37 +36,46 @@ contract Marketplace {
         bool isActive;        // false once sold or cancelled
     }
 
-    // Store all listings: listingId => Listing
     mapping(uint256 => Listing) public listings;
 
-    // Events — frontend listens to these
     event EnergyListed(uint256 indexed listingId, address indexed seller, uint256 amount, uint256 pricePerUnit);
     event EnergyPurchased(uint256 indexed listingId, address indexed buyer, address indexed seller, uint256 amount, uint256 totalPrice);
     event ListingCancelled(uint256 indexed listingId, address indexed seller);
+    event CertificateContractUpdated(address indexed certContract);
+    event ProtocolFeeUpdated(uint256 feeBps, address indexed feeRecipient);
 
-    constructor(address _energyTokenAddress) {
+    constructor(address _energyTokenAddress) Ownable(msg.sender) {
+        require(_energyTokenAddress != address(0), "Invalid token address");
         energyToken = EnergyToken(_energyTokenAddress);
-        owner = msg.sender;
+        feeRecipient = msg.sender;
+    }
+
+    function setCertificateContract(address _cert) external onlyOwner {
+        require(_cert != address(0), "Invalid certificate address");
+        energyCertificate = IEnergyCertificate(_cert);
+        emit CertificateContractUpdated(_cert);
+    }
+
+    function setProtocolFee(uint256 _feeBps, address _feeRecipient) external onlyOwner {
+        require(_feeBps <= MAX_FEE_BPS, "Fee exceeds 5% cap");
+        require(_feeRecipient != address(0), "Invalid fee recipient");
+        feeBps = _feeBps;
+        feeRecipient = _feeRecipient;
+        emit ProtocolFeeUpdated(_feeBps, _feeRecipient);
     }
 
     /**
      * @dev Producer lists their energy tokens for sale
-     * @param amount Number of kWh tokens to sell
-     * @param pricePerUnit Price in wei per kWh token
      */
-    function listEnergy(uint256 amount, uint256 pricePerUnit) external {
+    function listEnergy(uint256 amount, uint256 pricePerUnit) external nonReentrant {
         require(amount > 0, "Amount must be greater than 0");
         require(pricePerUnit > 0, "Price must be greater than 0");
 
         uint256 tokenAmount = amount * 10 ** energyToken.decimals();
-
-        // Check seller actually has enough tokens
         require(energyToken.balanceOf(msg.sender) >= tokenAmount, "Insufficient token balance");
 
-        // Transfer tokens from seller to this contract (locked until sold)
-        energyToken.transferFrom(msg.sender, address(this), tokenAmount);
+        energyToken.safeTransferFrom(msg.sender, address(this), tokenAmount);
 
-        // Create the listing
         listingCount++;
         listings[listingCount] = Listing({
             id: listingCount,
@@ -81,10 +90,8 @@ contract Marketplace {
 
     /**
      * @dev Consumer buys energy from a listing (supports partial purchases)
-     * @param listingId ID of the listing to purchase
-     * @param amountToBuy Number of kWh tokens to buy (can be less than listing amount)
      */
-    function buyEnergy(uint256 listingId, uint256 amountToBuy) external payable {
+    function buyEnergy(uint256 listingId, uint256 amountToBuy) external payable nonReentrant {
         Listing storage listing = listings[listingId];
 
         require(listing.isActive, "Listing is not active");
@@ -95,25 +102,31 @@ contract Marketplace {
         uint256 totalPrice = amountToBuy * listing.pricePerUnit;
         require(msg.value >= totalPrice, "Insufficient ETH sent");
 
-        // Update listing amount BEFORE transfers (security best practice)
+        // Checks-Effects-Interactions: update state before external calls
         listing.amount -= amountToBuy;
         if (listing.amount == 0) {
             listing.isActive = false;
         }
 
-        // Transfer tokens from contract to buyer
+        uint256 fee = (totalPrice * feeBps) / BPS_DENOMINATOR;
+        uint256 sellerProceeds = totalPrice - fee;
+
         uint256 tokenAmount = amountToBuy * 10 ** energyToken.decimals();
-        energyToken.transfer(msg.sender, tokenAmount);
+        energyToken.safeTransfer(msg.sender, tokenAmount);
 
-        // Transfer ETH payment to seller
-        payable(listing.seller).transfer(totalPrice);
-
-        // Refund any excess ETH sent
-        if (msg.value > totalPrice) {
-            payable(msg.sender).transfer(msg.value - totalPrice);
+        if (fee > 0) {
+            (bool feeSent, ) = payable(feeRecipient).call{value: fee}("");
+            require(feeSent, "Fee transfer failed");
         }
 
-        // Mint NFT Certificate
+        (bool sellerSent, ) = payable(listing.seller).call{value: sellerProceeds}("");
+        require(sellerSent, "Seller ETH transfer failed");
+
+        if (msg.value > totalPrice) {
+            (bool refundSent, ) = payable(msg.sender).call{value: msg.value - totalPrice}("");
+            require(refundSent, "Refund transfer failed");
+        }
+
         if (address(energyCertificate) != address(0)) {
             energyCertificate.mintCertificate(msg.sender, listing.seller, amountToBuy);
         }
@@ -123,9 +136,8 @@ contract Marketplace {
 
     /**
      * @dev Seller can cancel their listing and get tokens back
-     * @param listingId ID of the listing to cancel
      */
-    function cancelListing(uint256 listingId) external {
+    function cancelListing(uint256 listingId) external nonReentrant {
         Listing storage listing = listings[listingId];
 
         require(listing.isActive, "Listing is not active");
@@ -133,9 +145,8 @@ contract Marketplace {
 
         listing.isActive = false;
 
-        // Return tokens back to seller
         uint256 tokenAmount = listing.amount * 10 ** energyToken.decimals();
-        energyToken.transfer(msg.sender, tokenAmount);
+        energyToken.safeTransfer(msg.sender, tokenAmount);
 
         emit ListingCancelled(listingId, msg.sender);
     }
@@ -145,13 +156,10 @@ contract Marketplace {
      */
     function getActiveListings() external view returns (Listing[] memory) {
         uint256 activeCount = 0;
-
-        // Count active listings first
         for (uint256 i = 1; i <= listingCount; i++) {
             if (listings[i].isActive) activeCount++;
         }
 
-        // Build array of active listings
         Listing[] memory active = new Listing[](activeCount);
         uint256 index = 0;
         for (uint256 i = 1; i <= listingCount; i++) {
