@@ -331,9 +331,31 @@ function App() {
         </>
       ) : (
         <div className="welcome">
+          <div className="welcome-pill">● P2P Renewable Energy Protocol</div>
           <div className="welcome-icon">⚡</div>
-          <h2>Welcome to <span>SolarTrade</span></h2>
-          <p>The decentralized peer-to-peer solar energy marketplace</p>
+          <h2>Trade Clean Solar Energy <span>Peer-to-Peer</span></h2>
+          <p>
+            Tokenize surplus rooftop solar power into 1 kWh ERC-20 tokens, trade via
+            fixed-price listings or English auctions, and earn on-chain Green Energy NFTs.
+          </p>
+          <button className="btn-connect welcome-cta" onClick={connectWallet}>
+            🦊 Connect MetaMask to Start
+          </button>
+
+          <div className="welcome-features">
+            <div className="welcome-feature-card">
+              <strong>⚡ 1 ENRG = 1 kWh</strong>
+              <span>Mint energy tokens with optional EIP-712 smart-meter oracle proofs.</span>
+            </div>
+            <div className="welcome-feature-card">
+              <strong>🔨 Live Auctions & Market</strong>
+              <span>Fixed-price partial buys and pull-payment protected English auctions.</span>
+            </div>
+            <div className="welcome-feature-card">
+              <strong>🎖️ On-Chain REC NFTs</strong>
+              <span>Dynamic Bronze-to-Diamond SVG certificates minted on every trade.</span>
+            </div>
+          </div>
         </div>
       )}
     </div>
