@@ -1,80 +1,68 @@
-# SolarTrade DApp
+# SolarTrade — Decentralized P2P Solar Energy Trading Platform
 
-**SolarTrade** is a decentralized peer-to-peer energy trading platform. It empowers solar energy producers to tokenize their surplus energy and sell it directly to consumers via a secure, transparent blockchain marketplace.
+A full-stack Web3 decentralized application (dApp) enabling rooftop solar prosumers to tokenize surplus solar power into **1 kWh ERC-20 tokens (`ENRG`)**, trade via fixed-price listings or timed English auctions, and automatically mint **on-chain dynamic SVG Green Energy Certificates (`REC` ERC-721 NFTs)**.
 
-## Key Features
+---
 
-- **Energy Tokenization:** Mint ENRG tokens representing 1 kWh of surplus solar energy.
-- **P2P Marketplace:** List energy for sale at fixed prices or purchase from other producers without intermediaries.
-- **Energy Auctions:** Create and manage timed auctions for bulk energy sales to the highest bidder.
-- **Green Impact Certificates:** Issue dynamic, evolving ERC721 NFT certificates based on total traded volume to quantify renewable energy contributions.
-- **Analytics Dashboard:** Monitor real-world environmental impact metrics, including carbon dioxide (CO2) offsets, equivalent trees planted, and homes powered.
+## Architecture & Smart Contracts
 
-## Technology Stack
+| Contract | Standard / Pattern | Key Features |
+|---|---|---|
+| [`EnergyToken.sol`](contracts/EnergyToken.sol) | ERC-20, `Ownable`, `EIP712` | `1 ENRG = 1 kWh`; supports demo minting and **EIP-712 smart-meter oracle signature verification** (`generateEnergyWithProof`) with per-producer nonces against replay attacks. |
+| [`Marketplace.sol`](contracts/Marketplace.sol) | `Ownable`, `ReentrancyGuard`, `SafeERC20` | Escrow-backed fixed-price listings, partial purchases with automatic excess-ETH refunds, configurable protocol fees (capped at 5%), and automatic `REC` NFT minting. |
+| [`EnergyAuction.sol`](contracts/EnergyAuction.sol) | `Ownable`, `ReentrancyGuard`, `SafeERC20` | Timed English auctions (up to 24h) using the **Pull-over-Push** `pendingReturns` + `withdrawPendingReturn()` pattern to prevent outbid Denial-of-Service attacks. |
+| [`EnergyCertificate.sol`](contracts/EnergyCertificate.sol) | ERC-721, `Base64`, `Ownable` | 100% on-chain SVG & JSON metadata (`tokenURI`) with 4 visual tiers based on kWh purchased: **Bronze** (≤50), **Silver** (≤200), **Gold** (≤500), and **Diamond** (>500). |
 
-- **Smart Contracts:** Solidity, OpenZeppelin
-- **Blockchain Environment:** Hardhat, Ethers.js
-- **Frontend Framework:** React.js
-- **Data Visualization:** Recharts
-- **Styling:** Custom CSS
+---
+
+## Tech Stack
+
+- **Smart Contracts:** Solidity `0.8.28`, OpenZeppelin Contracts `v5.6`, Hardhat `v3`, Hardhat Ignition
+- **Testing & CI:** Mocha, Chai, Ethers `v6`, Foundry `forge-std` fuzzing (`256` runs per property), GitHub Actions CI
+- **Frontend:** React `19`, Ethers.js `v6`, `lucide-react`, `react-hot-toast`
+- **Networks:** Hardhat Local (`31337`) & Ethereum Sepolia (`11155111`)
+
+---
 
 ## Getting Started
 
-### Prerequisites
-- Node.js (v18 or higher)
-- MetaMask browser extension
-
-### Installation
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/abhassachan/solar-energy-trading.git
-   cd solar-energy-trading
-   ```
-
-2. **Install Dependencies:**
-   ```bash
-   npm install
-   cd frontend
-   npm install
-   cd ..
-   ```
-
-### Running Locally
-
-To run the application locally, two separate terminal instances are required.
-
-**Terminal 1: Local Blockchain & Deployment**
-Start the local Hardhat node:
+### 1. Install Dependencies
 ```bash
+npm install
+npm install --prefix frontend
+```
+
+### 2. Run Unit & Fuzz Tests
+```bash
+npx hardhat test
+```
+Runs both the **Solidity fuzz test suite** (`test/SolarFuzz.t.sol`) and the **Mocha/Chai integration suite** (`test/*.ts`).
+
+### 3. Local Development
+Start a local Hardhat node, deploy all 4 contracts, and launch the React frontend:
+```bash
+# Terminal 1: Start local blockchain
 npx hardhat node
-```
-Leave this terminal running. Open a new terminal window in the root directory and deploy the smart contracts:
-```bash
+
+# Terminal 2: Deploy contracts & sync ABIs/addresses to frontend
 npm run deploy
+
+# Terminal 3: Start React app (http://localhost:3000)
+npm start --prefix frontend
 ```
 
-**Terminal 2: React Frontend**
-Navigate to the frontend directory and start the development server:
+---
+
+## Deploying & Verifying on Ethereum Sepolia
+
+1. Configure your Hardhat keystore variables (never commit private keys to git):
 ```bash
-cd frontend
-npm start
+npx hardhat keystore set SEPOLIA_RPC_URL
+npx hardhat keystore set SEPOLIA_PRIVATE_KEY
+npx hardhat keystore set ETHERSCAN_API_KEY
 ```
-
-### MetaMask Configuration
-1. Open MetaMask and add a custom network with the following details:
-   - **Network Name:** Hardhat Local
-   - **RPC URL:** `http://127.0.0.1:8545`
-   - **Chain ID:** `31337`
-   - **Currency Symbol:** `ETH`
-2. Import one of the private keys provided by the Hardhat node terminal to acquire test ETH for transactions.
-
-## Smart Contract Architecture
-
-- `EnergyToken.sol`: Custom ERC20 token contract representing generated solar energy.
-- `Marketplace.sol`: Manages the direct peer-to-peer listing and purchasing of energy tokens.
-- `EnergyAuction.sol`: Manages timed auctions, bid processing, and finalization protocols.
-- `EnergyCertificate.sol`: ERC721 NFT contract responsible for minting evolving impact certificates to active market participants.
-
-## License
-This project is licensed under the MIT License.
+2. Deploy, verify on Etherscan, and sync Sepolia addresses to the frontend:
+```bash
+npm run deploy:sepolia
+```
+3. Switch the network dropdown in the SolarTrade header to **Sepolia** and connect MetaMask.

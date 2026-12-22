@@ -4,7 +4,8 @@
   "main": "index.js",
   "scripts": {
     "test": "npx hardhat test",
-    "deploy": "npx hardhat ignition deploy ignition/modules/Deploy.ts --network localhost && node scripts/copyAddresses.js"
+    "deploy": "npx hardhat ignition deploy ignition/modules/Deploy.ts --network localhost && node scripts/copyAddresses.js 31337",
+    "deploy:sepolia": "npx hardhat ignition deploy ignition/modules/Deploy.ts --network sepolia --verify && node scripts/copyAddresses.js 11155111"
   },
   "keywords": [],
   "author": "",

@@ -1,7 +1,7 @@
 import fs from 'fs';
 
-// Read the latest deployment
-const addressFile = './ignition/deployments/chain-31337/deployed_addresses.json';
+const chainId = process.argv[2] || '31337';
+const addressFile = `./ignition/deployments/chain-${chainId}/deployed_addresses.json`;
 
 if (fs.existsSync(addressFile)) {
   const addresses = JSON.parse(fs.readFileSync(addressFile, 'utf8'));
@@ -17,11 +17,13 @@ export default addresses;
 `;
 
   fs.writeFileSync('./frontend/src/contracts/addresses.js', output);
-  console.log('✅ Addresses updated!');
+  console.log(`✅ Addresses updated for chain-${chainId}!`);
   console.log('EnergyToken:', addresses['DeployModule#EnergyToken']);
   console.log('Marketplace:', addresses['DeployModule#Marketplace']);
   console.log('EnergyAuction:', addresses['DeployModule#EnergyAuction']);
   console.log('EnergyCertificate:', addresses['DeployModule#EnergyCertificate']);
+} else {
+  console.warn(`⚠️ No deployment file found at ${addressFile}`);
 }
 
 // Sync compiled ABIs to frontend/src/contracts/
