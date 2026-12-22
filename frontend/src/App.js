@@ -13,13 +13,22 @@ import TransactionHistory from './components/TransactionHistory';
 import FAQPanel from './components/FAQPanel';
 import MarketplaceABI from './contracts/Marketplace.json';
 import EnergyTokenABI from './contracts/EnergyToken.json';
-import EnergyAuctionABI from './contracts/EnergyAuction.json';
-import EnergyCertificateABI from './contracts/EnergyCertificate.json';
 import addresses from './contracts/addresses';
 import './App.css';
 
 function App() {
-  const { account, signer, provider, error, connectWallet, disconnectWallet } = useWallet();
+  const {
+    account,
+    signer,
+    provider,
+    chainId,
+    networkName,
+    isUnsupportedNetwork,
+    error,
+    connectWallet,
+    disconnectWallet,
+    switchNetwork,
+  } = useWallet();
   const [activeTab, setActiveTab] = useState('producer');
   const [stats, setStats] = useState({
     totalEnergy: 0,
@@ -162,9 +171,27 @@ function App() {
 
         <div className="header-right">
           {account && (
-            <div className="network-badge">
-              <div className="dot" />
-              Hardhat Local
+            <div className="network-badge" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="dot" style={isUnsupportedNetwork ? { background: '#ff4444' } : undefined} />
+              <span>{networkName || 'Unknown'}</span>
+              <select
+                aria-label="Switch network"
+                value={isUnsupportedNetwork ? '' : chainId || ''}
+                onChange={(e) => e.target.value && switchNetwork(Number(e.target.value))}
+                style={{
+                  background: 'transparent',
+                  color: 'inherit',
+                  border: '1px solid rgba(255,255,255,0.18)',
+                  borderRadius: '6px',
+                  fontSize: '0.75rem',
+                  padding: '2px 6px',
+                  cursor: 'pointer',
+                }}
+              >
+                {isUnsupportedNetwork && <option value="">Switch...</option>}
+                <option value={31337} style={{ background: '#0d1117' }}>Hardhat Local</option>
+                <option value={11155111} style={{ background: '#0d1117' }}>Sepolia</option>
+              </select>
             </div>
           )}
           {account ? (
@@ -183,6 +210,15 @@ function App() {
       </header>
 
       {error && <div className="error-banner">⚠️ {error}</div>}
+      {isUnsupportedNetwork && (
+        <div className="error-banner" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+          <span>⚠️ Unsupported network ({networkName}). Switch to Hardhat Local or Sepolia.</span>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button className="btn-secondary" onClick={() => switchNetwork(31337)}>Hardhat Local</button>
+            <button className="btn-secondary" onClick={() => switchNetwork(11155111)}>Sepolia</button>
+          </div>
+        </div>
+      )}
 
       {account ? (
         <>
