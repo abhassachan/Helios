@@ -171,7 +171,7 @@ function App() {
       {/* Header */}
       <header className="app-header">
         <div className="logo">
-          <div className="logo-icon">⚡</div>
+          <div className="logo-icon">☀️</div>
           <div>
             <div className="logo-text">Solar<span>Trade</span></div>
           </div>
@@ -331,29 +331,28 @@ function App() {
         </>
       ) : (
         <div className="welcome">
-          <div className="welcome-pill">● P2P Renewable Energy Protocol</div>
-          <div className="welcome-icon">⚡</div>
-          <h2>Trade Clean Solar Energy <span>Peer-to-Peer</span></h2>
+          <div className="welcome-icon">☀️</div>
+          <h2>Share & Trade <span>Rooftop Solar</span></h2>
           <p>
-            Tokenize surplus rooftop solar power into 1 kWh ERC-20 tokens, trade via
-            fixed-price listings or English auctions, and earn on-chain Green Energy NFTs.
+            Sell your extra sunlight to neighbors or buy clean local solar energy —
+            directly, transparently, and with no middlemen.
           </p>
           <button className="btn-connect welcome-cta" onClick={connectWallet}>
-            🦊 Connect MetaMask to Start
+            🦊 Connect Wallet
           </button>
 
           <div className="welcome-features">
             <div className="welcome-feature-card">
-              <strong>⚡ 1 ENRG = 1 kWh</strong>
-              <span>Mint energy tokens with optional EIP-712 smart-meter oracle proofs.</span>
+              <strong>☀️ Mint Surplus Solar</strong>
+              <span>Turn extra rooftop solar power into clean energy credits (1 token = 1 kWh).</span>
             </div>
             <div className="welcome-feature-card">
-              <strong>🔨 Live Auctions & Market</strong>
-              <span>Fixed-price partial buys and pull-payment protected English auctions.</span>
+              <strong>🤝 Buy or Bid Locally</strong>
+              <span>Purchase clean energy at fixed prices or join live community auctions.</span>
             </div>
             <div className="welcome-feature-card">
-              <strong>🎖️ On-Chain REC NFTs</strong>
-              <span>Dynamic Bronze-to-Diamond SVG certificates minted on every trade.</span>
+              <strong>🌿 Green Certificates</strong>
+              <span>Earn a verified solar certificate every time you buy renewable power.</span>
             </div>
           </div>
         </div>
